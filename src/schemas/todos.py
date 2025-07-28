@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from ..schemas.auth import UserResponse
+from src.schemas.auth import UserResponse
 
 class TodoRequest(BaseModel):
     title: str = Field(min_length=3)

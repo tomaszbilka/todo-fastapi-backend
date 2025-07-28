@@ -2,12 +2,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from fastapi import Depends, HTTPException
 from jose import jwt, JWTError
-from ..config import settings
+from src.config import settings
 from fastapi import status
 from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
-from ..database import db_dependency
-from ..models import Users
+from src.database import db_dependency
+from src.models import Users
 
 oauth2_bearer = OAuth2PasswordBearer(tokenUrl='auth/token')
 

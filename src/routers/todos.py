@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Path, status
-from ..models import Todos 
-from ..schemas.todos import TodoRequest, TodoResponse
-from ..database import db_dependency
-from ..auth.oauth2 import user_dependency
+from src.models import Todos 
+from src.schemas.todos import TodoRequest, TodoResponse
+from src.database import db_dependency
+from src.auth.oauth2 import user_dependency
 
 router = APIRouter(prefix='/todos', tags=['todos'])
 

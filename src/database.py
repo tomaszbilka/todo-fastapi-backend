@@ -4,7 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import Session
-from .config import settings
+from src.config import settings
 
 # link to creata a sqllite db in local machine
 # SQL_ALCHEMY_DATABASE_URL = "sqlite:///./todosapp.db"
