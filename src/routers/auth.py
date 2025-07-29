@@ -1,10 +1,10 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from src.models import Users
-from src.schemas.auth import CreateUserRequest, UserResponse, Token
+from src.schemas import CreateUserRequest, UserResponse, Token
 from src.database import db_dependency
 from fastapi.security import OAuth2PasswordRequestForm
-from src.auth.oauth2 import create_access_token, bcrypt_context, authenticate_user
+from src.auth import create_access_token, bcrypt_context, authenticate_user
 
 router = APIRouter(prefix='/auth', tags=['auth'])
 

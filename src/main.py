@@ -3,7 +3,12 @@ from src.models import Base
 from src.database import engine
 from src.routers import auth, todos, admin, users
 
-app = FastAPI()
+app_version = "1.0.0"
+
+app = FastAPI(
+    title="Todo App API",
+    version=app_version,
+)
 
 # create all tables in the database if db does not exist
 Base.metadata.create_all(bind=engine)

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, status
-from src.schemas.auth import UserResponse, UpdatePasswordRequest
+from src.schemas import UserResponse, UpdatePasswordRequest
 from src.models import Users 
 from src.database import db_dependency
-from src.auth.oauth2 import user_dependency, bcrypt_context
+from src.auth import user_dependency, bcrypt_context
 
 router = APIRouter(prefix='/user', tags=['user'])
 
