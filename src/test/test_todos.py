@@ -1,72 +1,161 @@
-import pytest
-from sqlalchemy import StaticPool, create_engine, text
-from sqlalchemy.orm import sessionmaker
-from src.auth import get_current_user
-from src.database import Base, get_db
 from src.main import app
-from fastapi.testclient import TestClient
 from fastapi import status
 from src.models import Todos
+from src.test import client, override_get_db, override_get_current_user, test_todo, TestingSessionLocal
 
-SQLALCHEMY_DATABASE_URL = 'sqlite:///./src/test/testdb.db'
 
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool              
-)
-
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-Base.metadata.create_all(bind=engine)
-
-def override_get_db():
-    db = TestingSessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-        
-def override_get_current_user():
-    return {
-        'username': 'Tom',
-        'user_id': 1,
-        'user_role': 'admin' 
-    }        
-        
-
-# mock dependencies in testing        
-app.dependency_overrides[get_db] = override_get_db
-app.dependency_overrides[get_current_user] = override_get_current_user
-
-client = TestClient(app)
-
-mocked_todo = {
-    'title': "Learn Python",
-    'description': "Need to learn every day!",
-    'priority': 5,
-    'complete': False,
-    'owner_id': 1
-}
-
-@pytest.fixture
-def test_todo():
-    todo = Todos(**mocked_todo)
-    db = TestingSessionLocal()
-    db.add(todo)
-    db.commit()
-    yield todo
-    with engine.connect() as connection:
-        connection.execute(text("DELETE FROM todos;"))
-        connection.commit()
 
 def test_read_all_authenticated(test_todo):
     response = client.get('/todos')
     assert response.status_code == status.HTTP_200_OK
     body = response.json()
+    print(body)
     assert len(body) == 1
-    assert body[0]['title'] == mocked_todo['title']
-    assert body[0]['description'] == mocked_todo['description']
-    assert body[0]['priority'] == mocked_todo['priority']
-    assert body[0]['complete'] == mocked_todo['complete']
-    assert body[0]['owner_id'] == mocked_todo['owner_id']
+    print(body)
+    assert body == [
+        {'id': 1,
+         'priority': 5,
+         'complete': False,
+         'title': 'Learn Python',
+         'description': 'Need to learn every day!', 
+         'owner_id': 1
+        }
+    ]
+    
+def test_read_todo(test_todo):
+    response = client.get('/todos/1')
+    assert response.status_code == status.HTTP_200_OK
+    body = response.json()
+    assert body == {
+        'title': 'Learn Python', 
+        'description': 'Need to learn every day!', 
+        'priority': 5, 
+        'complete': False, 
+        'id': 1,
+        'owner': {
+            'id': 1, 
+            'username': 'Tom', 
+            'email': 'test@op.pl', 
+            'first_name': 'John', 
+            'last_name': 'Doe', 
+            'role': 'admin', 
+            'is_active': True, 
+            'phone_number': '666222333'
+            }
+        }
+    
+def test_read_todo_authenticated_not_found(test_todo):
+    response = client.get('/todos/111')
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    body = response.json()
+    assert body == {
+        'detail': 'Item with id: 111 not found!'
+    }
+    
+def test_create_todo(test_todo):
+    request_data={
+        'title': 'New todo',
+        'description': "New todo description",
+        'priority': 3,
+        'complete': False,
+    }
+    
+    response = client.post('/todos/', json=request_data)
+    assert response.status_code == status.HTTP_201_CREATED
+    body = response.json()
+    assert body == {
+        'title': 'New todo', 
+        'description': 'New todo description', 
+        'priority': 3, 
+        'complete': False, 
+        'id': 2,
+        'owner': {
+            'id': 1, 
+            'username': 'Tom', 
+            'email': 'test@op.pl', 
+            'first_name': 'John', 
+            'last_name': 'Doe', 
+            'role': 'admin', 
+            'is_active': True, 
+            'phone_number': '666222333'
+            }
+        }
+    
+    db = TestingSessionLocal()
+    model = db.query(Todos).filter(Todos.id == 2).first()
+    assert model.title == request_data.get('title')
+    assert model.description == request_data.get('description')
+    assert model.priority == request_data.get('priority')
+    assert model.complete == request_data.get('complete')
+    
+def test_update_todo(test_todo):
+    request_data = {
+        'title': 'Updated todo',
+        'description': 'Need to learn every day!',
+        'priority': 5,
+        'complete': False,
+    }
+    
+    response = client.put('/todos/1', json=request_data)
+    assert response.status_code == status.HTTP_200_OK
+    
+    db = TestingSessionLocal()
+    model = db.query(Todos).filter(Todos.id == 1).first()
+    assert model.title == request_data.get('title')
+    assert model.description == request_data.get('description')
+    assert model.priority == request_data.get('priority')
+    assert model.complete == request_data.get('complete')
+    
+    body = response.json()
+    assert body == {
+        'id': 1, 
+        'title': 'Updated todo', 
+        'description': 'Need to learn every day!', 
+        'priority': 5, 
+        'complete': False, 
+        'owner': {
+            'id': 1, 
+            'username': 'Tom', 
+            'email': 'test@op.pl', 
+            'first_name': 'John', 
+            'last_name': 'Doe', 
+            'role': 'admin', 
+            'is_active': True, 
+            'phone_number': '666222333'
+            }
+        }
+    
+def test_update_todo_not_found(test_todo):
+    request_data = {
+        'title': 'Updated todo',  
+        'description': 'Need to learn every day!',
+        'priority': 5,
+        'complete': False,
+    }
+    
+    response = client.put('/todos/111', json=request_data)
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    body = response.json()
+    assert body == {
+        'detail': 'Item with id: 111 not found!'
+    }
+    
+def test_delete_todo(test_todo):
+    response = client.delete('/todos/1')
+    assert response.status_code == status.HTTP_200_OK
+    body = response.json()
+    assert body == {
+        'success': 'OK'
+    }
+    
+    db = TestingSessionLocal()
+    model = db.query(Todos).filter(Todos.id == 1).first()
+    assert model is None
+    
+def test_delete_todo_not_found(test_todo):
+    response = client.delete('/todos/111')
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    body = response.json()
+    assert body == {
+        'detail': 'Item with id: 111 not found!'
+    }

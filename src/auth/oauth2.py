@@ -32,7 +32,7 @@ def create_access_token(username: str, user_id: int, role: str, expires_delta: t
     
     return jwt.encode(encode, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
-def get_current_user(token: Annotated[str, Depends(oauth2_bearer)]):
+async def get_current_user(token: Annotated[str, Depends(oauth2_bearer)]):
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
         username: str | None = payload.get('sub')

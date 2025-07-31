@@ -18,6 +18,7 @@ class TodoRequest(BaseModel):
     } 
 
 class TodoResponse(BaseModel):
+    id: int
     title: str
     description: str
     priority: int
