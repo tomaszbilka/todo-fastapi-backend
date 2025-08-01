@@ -150,4 +150,4 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## 🙋‍♂️ Author
 
-Created by Shelby – feel free to reach out! 🚀
+Created by [Shelby](https://github.com/tomaszbilka) – feel free to reach out! 🚀
