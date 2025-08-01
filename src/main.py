@@ -8,6 +8,18 @@ app_version = "1.0.0"
 app = FastAPI(
     title="Todo App API",
     version=app_version,
+    description="""
+    API for Todo App, which allows you to manage your todos.
+    
+    * 👤 User Authentication
+    * 📝 Todo Management
+    * 🔒 Admin Management
+    * 📱 User Management
+    * 🔄 Password Management
+    * 🔄 Token Management
+    * 🔄 Health Check
+    * 🔄 Version
+    """,
 )
 
 # create all tables in the database if db does not exist
