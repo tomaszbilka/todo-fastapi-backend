@@ -38,6 +38,7 @@ coverage.xml
 fastapi-env/
 *.env
 .env.*
+fastapienv/
 __pypackages__/
 
 # Databases and local data files
@@ -47,3 +48,6 @@ __pypackages__/
 # Misc
 *.swp
 *~
+
+# macOS system files
+.DS_Store
