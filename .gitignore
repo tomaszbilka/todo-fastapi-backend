@@ -7,11 +7,11 @@ wheels/
 *.egg-info
 
 # Virtual environments
-.venv
-.env
+.venv/
+.env/
 
 # Other
-alembic/versions/
+src/alembic/versions/
 
 # macOS system files
 .DS_Store

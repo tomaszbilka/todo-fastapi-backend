@@ -39,7 +39,7 @@ A simple but complete **todo management** backend written in Python using **Fast
 
 ```bash
 $ git clone https://github.com/<YOUR-GH-USER>/<REPO>.git
-$ cd fastapi-todoapp
+$ cd todo-fastapi-backend
 $ python3 -m venv .venv
 $ source .venv/bin/activate
 $ pip install -r requirements.txt
